@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Anu Couture identity: near-black and gold, generous space, elegant type. */
+:root {
+  --background: #0c0b0a;
+  --foreground: #f1ece2;
+  --surface: #161412;
+  --gold: #c9a24b;
+  --gold-soft: #e3c77f;
+  --muted: #a39b8b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-sans-body);
+  --font-serif: var(--font-serif-display);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans-body), system-ui, sans-serif;
+}

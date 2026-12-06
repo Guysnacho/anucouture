@@ -1,7 +1,7 @@
 # Anu Couture Storefront
 
 A basic online storefront for the Anu Couture fashion line. Custom-built, with Stripe Checkout for payments and discounts, and an order database. Guest checkout at launch; customer accounts come later.
-![alt text](logo.jpg)
+
 ## Stack
 
 | Concern | Choice |
@@ -70,7 +70,28 @@ Effort: S is up to 2 days, M is 3 to 5 days, L is 1 to 2 weeks (one developer).
 
 ## Local development
 
-To be filled in once the scaffold exists: install, `wrangler dev`, local D1 migrations, Stripe CLI webhook forwarding.
+Package manager is Yarn 4 with the `node-modules` linker (`.yarnrc.yml`). OpenNext and wrangler do not work reliably with Plug'n'Play.
+
+```bash
+yarn install
+yarn setup                 # creates the .dev.vars files from the examples, migrates and seeds local D1
+                           # then edit .dev.vars and workers/stripe-webhook/.dev.vars (Stripe TEST keys only)
+yarn db:migrate:local      # apply migrations/ to the local D1 (state in .wrangler/state)
+yarn db:seed:local         # placeholder products (seed/dev.sql)
+yarn dev                   # Next.js dev server; local D1/R2 bindings are available
+yarn preview               # build with OpenNext and run in the real Workers runtime (workerd)
+yarn webhook:dev           # webhook Worker on :8788, sharing the same local D1
+yarn stripe:listen         # Stripe CLI forwards test events to the webhook Worker
+yarn cf-typegen            # regenerate binding types after editing a wrangler.jsonc
+yarn db:reset:local        # wipe local state, re-migrate, re-seed
+```
+
+Notes:
+- All scripts run the same on Windows, macOS and Linux. Anything that is not a plain command lives in `scripts/` as Node (`.mjs`) and uses `scripts/lib.mjs`, so there is no `rm`, `cp` or shell-specific syntax. `yarn db:reset:local` needs `yarn dev`, `yarn preview` and `yarn webhook:dev` stopped, since they keep the local database open.
+- Launch catalog: three product types (bubas, bonnets, adires), priced in USD, none made to order. Prices are stored as integer minor units with a currency column.
+- Cache Components is **off** in `next.config.ts`: OpenNext Cloudflare does not fully support it yet, and the homepage returned a 500 in the Workers runtime with it on.
+- OpenNext warns it is not fully compatible with Windows. `yarn dev` is fine; if `yarn preview` or builds act up, use WSL.
+- Both Workers' `wrangler.jsonc` use a placeholder `database_id`. Local development does not need the real one.
 
 ## Environment variables and secrets
 

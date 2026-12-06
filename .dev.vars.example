@@ -1,0 +1,7 @@
+# Copy to .dev.vars (gitignored) and fill in. Use Stripe TEST keys only.
+NEXTJS_ENV=development
+STRIPE_SECRET_KEY=sk_test_...
+# R2 S3 credentials for presigned product-photo uploads (step 7)
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
