@@ -1,0 +1,40 @@
+{
+  "name": "anucouture",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "setup": "node scripts/setup.mjs",
+    "preview": "node scripts/preview.mjs",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts && wrangler types -c workers/stripe-webhook/wrangler.jsonc workers/stripe-webhook/worker-configuration.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply anucouture --local",
+    "db:seed:local": "wrangler d1 execute anucouture --local --file seed/dev.sql",
+    "db:reset:local": "node scripts/db-reset.mjs",
+    "webhook:dev": "wrangler dev -c workers/stripe-webhook/wrangler.jsonc --port 8788 --persist-to .wrangler/state",
+    "stripe:listen": "node scripts/stripe-listen.mjs"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "wrangler": "4.171.0"
+  },
+  "packageManager": "yarn@4.19.0"
+}

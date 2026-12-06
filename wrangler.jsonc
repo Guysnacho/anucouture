@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "anucouture",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "anucouture" }],
+  "images": { "binding": "IMAGES" },
+
+  // Local development uses a local D1/R2 emulation. The database_id below is a
+  // placeholder: replace it with the real id from `wrangler d1 create` when you
+  // are ready to create production resources (we will ask you first).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "anucouture",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    // Public product photos (served from a custom subdomain later).
+    { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products" }
+  ],
+  "vars": {
+    "SITE_URL": "http://localhost:3000",
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": "",
+    "PRODUCT_IMAGE_BASE_URL": "http://localhost:8787/images"
+  }
+}

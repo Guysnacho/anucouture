@@ -1,0 +1,3 @@
+# Copy to workers/stripe-webhook/.dev.vars (gitignored).
+# Printed by `stripe listen` (test mode).
+STRIPE_WEBHOOK_SECRET=whsec_...
