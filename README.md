@@ -15,7 +15,7 @@ A basic online storefront for the Anu Couture fashion line. Custom-built, with S
 | Customer login (later) | Better Auth with D1, email OTP or magic link, sending via an email provider such as Resend |
 | Domain and DNS | Cloudflare |
 
-Not in scope for us: uptime monitoring, tax handling, payments beyond Stripe Checkout, and email beyond what login codes need.
+Not in scope for us: uptime monitoring, tax handling, and payments beyond Stripe Checkout. Email is a fast follow, below.
 
 ## Launch scope (must-have)
 
@@ -30,9 +30,13 @@ Effort: S is up to 2 days, M is 3 to 5 days, L is 1 to 2 weeks (one developer).
 7. Shipping options: 2-3 flat rates and a list of shipped-to countries, configured in Stripe (S)
 8. Order confirmation page and order status lookup by order number plus email. Statuses: paid, packed, shipped (with tracking link), delivered (S-M)
 9. Admin for orders: list, mark packed or shipped, add tracking. Refunds issued in the Stripe dashboard (M)
-10. Admin for products and inventory: add and edit products, upload photos to R2 through presigned URLs, set stock per size, hide or show items (M)
+10. Admin for products and inventory: add and edit products, upload photos to R2, set stock per size, hide or show items (M)
 11. Return and refund request form, reviewed in admin (S)
 12. Privacy, terms and returns policy pages. No card data stored. Keep only the customer data needed, with a way to request deletion. Have the wording reviewed (S)
+
+## Fast follow
+
+- **In-house email in the admin** (mail in and out, replies, DMARC reports), through Resend: [docs/tasks/admin-email.md](docs/tasks/admin-email.md)
 
 ## Later
 
@@ -51,7 +55,7 @@ Effort: S is up to 2 days, M is 3 to 5 days, L is 1 to 2 weeks (one developer).
 - **Stock decrement is atomic.** D1 has no long-running transactions, so use a single guarded statement such as `UPDATE variants SET stock = stock - ? WHERE id = ? AND stock >= ?`.
 - **Webhooks are idempotent.** Store processed Stripe event IDs and skip repeats.
 - **Stripe signature check** uses the Web Crypto approach that works on Workers.
-- **Admin protection is two layers.** Cloudflare Access covers `/admin/*` and `/api/admin/*`, and the app also verifies the `Cf-Access-Jwt-Assertion` token in middleware.
+- **Admin protection is two layers.** Cloudflare Access covers `/admin/*` and `/api/admin/*`, and every admin page and Server Action also verifies the `Cf-Access-Jwt-Assertion` token (`requireAdmin()` in `src/lib/access.ts`).
 - **Better Auth on Workers.** The D1 binding is only available per request, so build the auth object per request. Do not use the Better Auth hosted Infrastructure dashboard.
 - **Public R2 bucket** is for product images only. Keep order-related files private.
 - **Cost.** Plan on the $5/month Workers paid plan. D1 and R2 are cheap at this scale.
@@ -101,7 +105,26 @@ Notes:
 - Pages read D1 per request (`await connection()`), so they show current stock. Queries live in `src/lib/catalog.ts`.
 - A size filter means "this size is in stock". A product is "sold out" when all its active variants have no stock; individual sold-out sizes are shown struck through.
 - Product photos are plain `<img>` tags: the first photo loads eagerly, the rest are lazy. `PRODUCT_IMAGE_BASE_URL` is the public R2 domain in production and `/images` locally (`.dev.vars`), which `src/app/images/[...key]/route.ts` serves from the R2 binding.
-- `Add to bag` is disabled until step 5 (cart and checkout).
+
+## Bag, orders and returns
+
+- The bag is kept in the browser. Prices and stock are always re-read from D1.
+- **Payments are stubbed.** `src/lib/checkout.ts` is the one place to add Stripe Checkout, and lists what the session must include. The deployed site shows "Checkout opens soon".
+- In `yarn dev` only, the bag also offers **Place test order**, so tracking, returns and the admin can be tried end to end.
+- `/order-status` and `/returns/request` need the order number and the email together.
+- The policy pages are drafts and say so. Decide the return window and shipping terms, and have the wording reviewed, before taking orders.
+
+## Admin
+
+`/admin`: overview, orders (pack, ship with tracking, deliver, cancel and restock), products (details, sizes and stock, photos, show or hide) and return requests. Photos are shrunk in the browser, then stored in R2 through the Worker, so no R2 keys are needed.
+
+`yarn dev` opens it without signing in. Every other build returns 404 until Cloudflare Access is set up:
+
+1. In Cloudflare Zero Trust, add a **self-hosted** Access application for the shop's hostname with path `admin`. Use path `admin`, not `admin/*`, so `/admin` itself is covered.
+2. Add an Allow policy listing the admin email addresses, with one-time PIN as the login method.
+3. Put the team domain (`<team>.cloudflareaccess.com`) in `CF_ACCESS_TEAM_DOMAIN` and the application's Audience tag in `CF_ACCESS_AUD` in `wrangler.jsonc`, then deploy. Neither value is a secret.
+
+On the `workers.dev` address, the one-click Access toggle in the Worker settings protects the **whole** site, shop included. If Zero Trust will not let you scope an application to the `admin` path there, set it up once the custom domain is connected.
 
 ## Deploying (Cloudflare Workers Builds)
 
@@ -124,12 +147,11 @@ Generated type files (`cloudflare-env.d.ts`, `workers/stripe-webhook/worker-conf
 
 ## Environment variables and secrets
 
-To be filled in. Webhook Worker: `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (live) and/or `STRIPE_SECRET_KEY_TEST` + `STRIPE_WEBHOOK_SECRET_TEST` (test mode). Set both pairs to accept test and live events on one endpoint: each event is verified against every configured secret, and orders record `livemode`. Storefront: `STRIPE_SECRET_KEY` (step 5), R2 credentials for presigned uploads (step 7), and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
+To be filled in. Webhook Worker: `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (live) and/or `STRIPE_SECRET_KEY_TEST` + `STRIPE_WEBHOOK_SECRET_TEST` (test mode). Set both pairs to accept test and live events on one endpoint: each event is verified against every configured secret, and orders record `livemode`. Storefront: `STRIPE_SECRET_KEY` (step 5), and the Cloudflare Access team domain and audience tag (plain vars, see Admin). Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
 
 MO I YOOOO
 ## Brand photos
 
 Originals live in `assets-src/` (gitignored, never served). `yarn photos` resizes them to WebP, strips EXIF
 (including GPS) and writes `public/brand/founder/`. Add or swap a photo by editing the list in
-`scripts/optimize-photos.mjs`. The About page copy (`src/app/about/page.tsx`) is lorem ipsum under one factual
-line per chapter; replace it with the founder's own words.
+`scripts/optimize-photos.mjs`. The About page copy is in `src/app/(store)/about/page.tsx`.

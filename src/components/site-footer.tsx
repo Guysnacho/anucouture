@@ -21,6 +21,12 @@ export function SiteFooter() {
             <li><Link href="/about" className={linkClass}>About</Link></li>
           </ul>
           <ul className="space-y-2">
+            <li><Link href="/order-status" className={linkClass}>Order status</Link></li>
+            <li><Link href="/returns" className={linkClass}>Returns</Link></li>
+            <li><Link href="/privacy" className={linkClass}>Privacy</Link></li>
+            <li><Link href="/terms" className={linkClass}>Terms</Link></li>
+          </ul>
+          <ul className="space-y-2">
             <li>
               <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
                 Instagram
