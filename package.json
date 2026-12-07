@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "setup": "node scripts/setup.mjs",
+    "check:deploy": "node scripts/check-deploy-config.mjs",
     "preview": "node scripts/preview.mjs",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts && wrangler types -c workers/stripe-webhook/wrangler.jsonc workers/stripe-webhook/worker-configuration.d.ts",

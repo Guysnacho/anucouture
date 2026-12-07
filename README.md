@@ -93,8 +93,21 @@ Notes:
 - OpenNext warns it is not fully compatible with Windows. `yarn dev` is fine; if `yarn preview` or builds act up, use WSL.
 - Both Workers' `wrangler.jsonc` use a placeholder `database_id`. Local development does not need the real one.
 
+## Deploying (GitHub Actions)
+
+Cloudflare's Git integration (Workers Builds) is not used. Disconnect it in the dashboard so two systems don't deploy the same Worker.
+
+- `.github/workflows/ci.yml`: on every PR and push to `main`, runs install, typecheck, lint and the OpenNext build. No secrets needed.
+- `.github/workflows/deploy.yml`: on push to `main` or manual run, deploys the storefront Worker and the webhook Worker. It uses the `production` GitHub environment.
+- `yarn check:deploy` runs in the deploy job and fails while a placeholder D1 `database_id` or a `localhost` URL is still in the wrangler configs.
+
+One-time setup (these change your real Cloudflare account, so do them deliberately):
+1. Create the D1 database and put its id in both `wrangler.jsonc` files. Set `SITE_URL` and `PRODUCT_IMAGE_BASE_URL` to the production URLs.
+2. Create a Cloudflare API token with Workers Scripts edit permission (plus D1 edit once migrations run from CI) and note the account id.
+3. In GitHub, create an environment named `production` (optionally add required reviewers) and add secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. Apply migrations by hand after review: `yarn wrangler d1 migrations apply anucouture --remote`. CI does not run migrations.
+5. Set runtime secrets once with `yarn wrangler secret put <NAME>` (and `-c workers/stripe-webhook/wrangler.jsonc` for the webhook Worker).
+
 ## Environment variables and secrets
 
 To be filled in. Expected: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, R2 credentials for presigned uploads, and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
-
-mo i kai

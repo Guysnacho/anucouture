@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "anucouture",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "60f1c0c2-c0bb-483f-98e0-21189515aeeb",
       "migrations_dir": "migrations"
     }
   ],
@@ -24,9 +24,9 @@
     { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products" }
   ],
   "vars": {
-    "SITE_URL": "http://localhost:3000",
+    "SITE_URL": "https://anucouture.guysnacho2.workers.dev",
     "CF_ACCESS_TEAM_DOMAIN": "",
     "CF_ACCESS_AUD": "",
-    "PRODUCT_IMAGE_BASE_URL": "http://localhost:8787/images"
+    "PRODUCT_IMAGE_BASE_URL": "https://anucouture.guysnacho2.workers.dev/images"
   }
 }
