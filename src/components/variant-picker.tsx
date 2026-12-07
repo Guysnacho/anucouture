@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { MAX_QUANTITY } from "@/lib/cart-limits";
+import { addToCart, useCart } from "@/lib/cart-store";
 
 interface Variant {
   id: string;
@@ -9,10 +12,7 @@ interface Variant {
   stock: number;
 }
 
-/**
- * Colour and size selection with live stock messaging. The "Add to bag" button is
- * wired to the cart in the next build step (selected.id is the variant to add).
- */
+/** Colour and size selection with live stock messaging, and "Add to bag". */
 export function VariantPicker({ variants, soldOut }: { variants: Variant[]; soldOut: boolean }) {
   const colors = [...new Set(variants.map((v) => v.color))];
   const [color, setColor] = useState(colors[0] ?? "");
@@ -20,6 +20,9 @@ export function VariantPicker({ variants, soldOut }: { variants: Variant[]; sold
 
   const sizes = variants.filter((v) => v.color === color);
   const selected = sizes.find((v) => v.id === variantId) ?? null;
+  const cart = useCart();
+  const inBag = cart?.find((l) => l.variantId === selected?.id)?.quantity ?? 0;
+  const atLimit = !!selected && inBag >= Math.min(selected.stock, MAX_QUANTITY);
 
   return (
     <div className="space-y-6">
@@ -86,13 +89,20 @@ export function VariantPicker({ variants, soldOut }: { variants: Variant[]; sold
 
       <button
         type="button"
-        disabled
-        data-variant-id={selected?.id ?? ""}
-        className="w-full bg-gold px-6 py-4 text-sm tracking-widest text-background uppercase disabled:cursor-not-allowed disabled:opacity-40"
+        disabled={!selected || atLimit || cart === null}
+        onClick={() => selected && addToCart(selected.id, selected.stock)}
+        className="w-full bg-gold px-6 py-4 text-sm tracking-widest text-background uppercase transition-colors enabled:hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {soldOut ? "Sold out" : "Add to bag"}
+        {soldOut ? "Sold out" : atLimit ? "All available are in your bag" : "Add to bag"}
       </button>
-      {!soldOut && <p className="text-center text-xs text-muted">Checkout opens soon.</p>}
+      <p className="min-h-5 text-center text-sm text-muted" aria-live="polite">
+        {inBag > 0 && (
+          <>
+            {inBag} in your bag.{" "}
+            <Link href="/cart" className="text-gold underline underline-offset-4">View bag</Link>
+          </>
+        )}
+      </p>
     </div>
   );
 }
