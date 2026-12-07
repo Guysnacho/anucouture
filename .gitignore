@@ -46,3 +46,6 @@ next-env.d.ts
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
+
+# original photos (large, with camera metadata): never deployed
+/assets-src/

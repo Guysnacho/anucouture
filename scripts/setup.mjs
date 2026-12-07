@@ -19,4 +19,5 @@ for (const [example, target] of pairs) {
 
 await yarn("db:migrate:local");
 await yarn("db:seed:local");
+await yarn("db:seed:images");
 console.log("\nSetup done. Next: `yarn dev`.");

@@ -25,3 +25,4 @@ console.log("Removed local state (.wrangler/state)");
 
 await yarn("db:migrate:local");
 await yarn("db:seed:local");
+await yarn("db:seed:images");

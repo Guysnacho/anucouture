@@ -78,10 +78,12 @@ yarn setup                 # creates the .dev.vars files from the examples, migr
                            # then edit .dev.vars and workers/stripe-webhook/.dev.vars (Stripe TEST keys only)
 yarn db:migrate:local      # apply migrations/ to the local D1 (state in .wrangler/state)
 yarn db:seed:local         # placeholder products (seed/dev.sql)
+yarn db:seed:images        # placeholder product photos into the LOCAL R2 bucket (included in setup and db:reset:local)
 yarn dev                   # Next.js dev server; local D1/R2 bindings are available
 yarn preview               # build with OpenNext and run in the real Workers runtime (workerd)
 yarn webhook:dev           # webhook Worker on :8788, sharing the same local D1
 yarn stripe:listen         # Stripe CLI forwards test events to the webhook Worker
+yarn webhook:smoke         # self-contained webhook test: throwaway DB, mock Stripe API, signed events
 yarn cf-typegen            # regenerate binding types after editing a wrangler.jsonc
 yarn db:reset:local        # wipe local state, re-migrate, re-seed
 ```
@@ -92,6 +94,14 @@ Notes:
 - Cache Components is **off** in `next.config.ts`: OpenNext Cloudflare does not fully support it yet, and the homepage returned a 500 in the Workers runtime with it on.
 - OpenNext warns it is not fully compatible with Windows. `yarn dev` is fine; if `yarn preview` or builds act up, use WSL.
 - Both Workers' `wrangler.jsonc` use a placeholder `database_id`. Local development does not need the real one.
+
+## Catalog and product pages
+
+- `/` home, `/shop` (filters: `?category=` and `?size=`, plain links so they work without JavaScript), `/collections` and `/collections/[slug]`, `/products/[slug]`.
+- Pages read D1 per request (`await connection()`), so they show current stock. Queries live in `src/lib/catalog.ts`.
+- A size filter means "this size is in stock". A product is "sold out" when all its active variants have no stock; individual sold-out sizes are shown struck through.
+- Product photos are plain `<img>` tags: the first photo loads eagerly, the rest are lazy. `PRODUCT_IMAGE_BASE_URL` is the public R2 domain in production and `/images` locally (`.dev.vars`), which `src/app/images/[...key]/route.ts` serves from the R2 binding.
+- `Add to bag` is disabled until step 5 (cart and checkout).
 
 ## Deploying (Cloudflare Workers Builds)
 
@@ -114,6 +124,12 @@ Generated type files (`cloudflare-env.d.ts`, `workers/stripe-webhook/worker-conf
 
 ## Environment variables and secrets
 
-To be filled in. Expected: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, R2 credentials for presigned uploads, and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
+To be filled in. Webhook Worker: `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (live) and/or `STRIPE_SECRET_KEY_TEST` + `STRIPE_WEBHOOK_SECRET_TEST` (test mode). Set both pairs to accept test and live events on one endpoint: each event is verified against every configured secret, and orders record `livemode`. Storefront: `STRIPE_SECRET_KEY` (step 5), R2 credentials for presigned uploads (step 7), and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
 
 MO I YOOOO
+## Brand photos
+
+Originals live in `assets-src/` (gitignored, never served). `yarn photos` resizes them to WebP, strips EXIF
+(including GPS) and writes `public/brand/founder/`. Add or swap a photo by editing the list in
+`scripts/optimize-photos.mjs`. The About page copy (`src/app/about/page.tsx`) is lorem ipsum under one factual
+line per chapter; replace it with the founder's own words.
