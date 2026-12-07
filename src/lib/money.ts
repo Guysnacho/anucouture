@@ -15,3 +15,17 @@ export function formatMoney(minor: number, currency: string, locale = "en-US"): 
     return `${(minor / 100).toFixed(2)} ${currency}`; // an unknown code: still say something true
   }
 }
+
+/** "85" or "85.00" + "USD" -> 8500. Null when it is not a plain non-negative amount. */
+export function parseMoney(input: string, currency: string): number | null {
+  const places = digits(currency);
+  const match = /^(\d{1,7})(?:\.(\d*))?$/.exec(input.replace(/[$,\s]/g, ""));
+  if (!match || (match[2]?.length ?? 0) > places) return null;
+  return Number(match[1]) * 10 ** places + Number((match[2] ?? "").padEnd(places, "0") || 0);
+}
+
+/** 8500 + "USD" -> "85.00", for pre-filling a form field. */
+export function moneyInput(minor: number, currency: string): string {
+  const places = digits(currency);
+  return (minor / 10 ** places).toFixed(places);
+}
