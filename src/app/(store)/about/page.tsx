@@ -9,27 +9,32 @@ export const metadata: Metadata = {
     "Meet Anuoluwapo Olufemi, founder of Anu Couture: ready-to-wear modern Ankara for every queen.",
 };
 
-/*
- * PLACEHOLDER COPY. Each chapter has one short factual line (from the brief) and
- * lorem ipsum underneath. Replace the lorem ipsum with Anuoluwapo's own words.
- */
-const lorem = [
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-];
-
 interface Chapter {
   n: string;
   title: string;
   lead: string;
+  body: string;
   image?: { src: string; alt: string; width: number; height: number };
 }
 
 const chapters: Chapter[] = [
   {
     n: "01",
+    title: "Born in Lagos",
+    lead: "It started at the market, by her mother’s side.",
+    body: "Anu was born in Lagos, Nigeria, where she played around her mum while her mum sold goods at the marketplace.",
+  },
+  {
+    n: "02",
+    title: "Learning from the best",
+    lead: "Columbus, and a tailoring business that thrived.",
+    body: "After coming to the States, Anu watched her mum start and manage a thriving tailoring business in Columbus. She watched and learned from the best, and now it shows.",
+  },
+  {
+    n: "03",
     title: "A communicator at heart",
     lead: "Marketing and mass communication, studied through every level of schooling.",
+    body: "Alongside the craft came a gift for telling a story, and she followed it all the way through her studies.",
     image: {
       src: "/brand/founder/founder-graduation.webp",
       alt: "Anuoluwapo Olufemi wearing an orchid lei on graduation day, reading a letter",
@@ -38,19 +43,22 @@ const chapters: Chapter[] = [
     },
   },
   {
-    n: "02",
+    n: "04",
     title: "On the runway",
     lead: "Fashion shows in Ohio, where the love of fashion took the stage.",
+    body: "What she had grown up around now had an audience.",
   },
   {
-    n: "03",
+    n: "05",
     title: "Houston: interviews and red carpets",
     lead: "A move to Houston brought interviews and red carpet moments.",
+    body: "Her training in communication found a stage of its own.",
   },
   {
-    n: "04",
+    n: "06",
     title: "Back to fashion",
-    lead: "After studying the latest and the historical trends of Nigerian fashion, the focus returned to design.",
+    lead: "Studying Nigerian fashion, past and present.",
+    body: "After studying both the historical and the latest trends of Nigerian fashion, her focus returned to design.",
     image: {
       src: "/brand/founder/founder-park.webp",
       alt: "Anuoluwapo Olufemi in a white top and gold hoop earring, looking over her shoulder in a park",
@@ -59,9 +67,10 @@ const chapters: Chapter[] = [
     },
   },
   {
-    n: "05",
+    n: "07",
     title: "Anu Couture today",
     lead: "Every day, working hard to make Anu Couture shine.",
+    body: "Modern Ankara, ready to wear, carrying Lagos, Columbus and everything learned in between.",
     image: {
       src: "/brand/founder/founder-portrait.webp",
       alt: "Anuoluwapo Olufemi in a white and silver outfit",
@@ -100,7 +109,10 @@ export default function AboutPage() {
             <p className="mt-6 max-w-xl text-xl leading-relaxed text-foreground/80">
               A powerhouse and a creative genius, building Anu Couture on Quality, Culture and Confidence.
             </p>
-            <p className="mt-5 max-w-xl leading-relaxed text-muted">{lorem[0]}</p>
+            <p className="mt-5 max-w-xl leading-relaxed text-muted">
+              Born in Lagos and shaped by her mother’s tailoring business in Columbus, Anu designs ready-to-wear
+              modern Ankara for every queen.
+            </p>
           </div>
         </div>
       </section>
@@ -130,7 +142,7 @@ export default function AboutPage() {
               <p className="font-serif text-sm tracking-[0.3em] text-gold">{chapter.n}</p>
               <h2 className="mt-3 font-serif text-4xl leading-tight text-gold-soft sm:text-5xl">{chapter.title}</h2>
               <p className="mt-4 text-lg leading-relaxed text-foreground/85">{chapter.lead}</p>
-              <p className="mt-4 leading-relaxed text-muted">{lorem[i % lorem.length]}</p>
+              <p className="mt-4 leading-relaxed text-muted">{chapter.body}</p>
             </div>
           </section>
         ))}
