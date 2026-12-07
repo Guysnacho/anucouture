@@ -9,6 +9,8 @@ export interface ProductCardData {
   priceMinor: number;
   currency: string;
   image: string | null;
+  /** The second photo, shown when the card is hovered. */
+  hoverImage: string | null;
   soldOut: boolean;
 }
 
@@ -28,6 +30,7 @@ interface CardRow {
   price_minor: number;
   currency: string;
   image_key: string | null;
+  hover_key: string | null;
   stock: number;
 }
 
@@ -37,6 +40,7 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
     .prepare(
       `SELECT p.id, p.slug, p.name, p.category, p.collection, p.price_minor, p.currency,
          (SELECT r2_key FROM product_images i WHERE i.product_id = p.id ORDER BY i.position, i.id LIMIT 1) AS image_key,
+         (SELECT r2_key FROM product_images i WHERE i.product_id = p.id ORDER BY i.position, i.id LIMIT 1 OFFSET 1) AS hover_key,
          (SELECT COALESCE(SUM(v.stock), 0) FROM variants v WHERE v.product_id = p.id AND v.active = 1) AS stock
        FROM products p
        WHERE p.published = 1
@@ -58,6 +62,7 @@ export async function listProducts(filters: ProductFilters = {}): Promise<Produc
     priceMinor: r.price_minor,
     currency: r.currency,
     image: r.image_key ? imageUrl(r.image_key) : null,
+    hoverImage: r.hover_key ? imageUrl(r.hover_key) : null,
     soldOut: r.stock <= 0,
   }));
 }

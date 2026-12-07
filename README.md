@@ -127,3 +127,9 @@ Generated type files (`cloudflare-env.d.ts`, `workers/stripe-webhook/worker-conf
 To be filled in. Webhook Worker: `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (live) and/or `STRIPE_SECRET_KEY_TEST` + `STRIPE_WEBHOOK_SECRET_TEST` (test mode). Set both pairs to accept test and live events on one endpoint: each event is verified against every configured secret, and orders record `livemode`. Storefront: `STRIPE_SECRET_KEY` (step 5), R2 credentials for presigned uploads (step 7), and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
 
 MO I YOOOO
+## Brand photos
+
+Originals live in `assets-src/` (gitignored, never served). `yarn photos` resizes them to WebP, strips EXIF
+(including GPS) and writes `public/brand/founder/`. Add or swap a photo by editing the list in
+`scripts/optimize-photos.mjs`. The About page copy (`src/app/about/page.tsx`) is lorem ipsum under one factual
+line per chapter; replace it with the founder's own words.

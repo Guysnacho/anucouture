@@ -26,3 +26,37 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans-body), system-ui, sans-serif;
 }
+
+/* Keyboard focus is always visible, in brand gold. */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* A faint Ankara-inspired motif (circles, diamonds, waves) in thin gold lines. */
+.ankara {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23c9a24b' stroke-opacity='.16' stroke-width='1.5'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3Ccircle cx='30' cy='30' r='9'/%3E%3Cpath d='M90 10l20 20-20 20-20-20z'/%3E%3Cpath d='M10 90q10-20 20 0t20 0'/%3E%3Ccircle cx='90' cy='90' r='20'/%3E%3Ccircle cx='90' cy='90' r='9'/%3E%3C/svg%3E");
+  background-size: 120px 120px;
+}
+
+/* Text links: a gold underline that draws in on hover and marks the current page. */
+.link-underline {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.3s ease, color 0.2s ease;
+}
+.link-underline:hover,
+.link-underline[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* People who ask for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

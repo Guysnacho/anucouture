@@ -2,6 +2,8 @@ import Link from "next/link";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/anucouture/";
 
+const linkClass = "link-underline text-foreground/80 hover:text-gold-soft";
+
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-white/10">
@@ -14,12 +16,13 @@ export function SiteFooter() {
         </div>
         <div className="flex gap-12 text-sm">
           <ul className="space-y-2">
-            <li><Link href="/shop" className="text-foreground/80 hover:text-gold-soft">Shop</Link></li>
-            <li><Link href="/collections" className="text-foreground/80 hover:text-gold-soft">Collections</Link></li>
+            <li><Link href="/shop" className={linkClass}>Shop</Link></li>
+            <li><Link href="/collections" className={linkClass}>Collections</Link></li>
+            <li><Link href="/about" className={linkClass}>About</Link></li>
           </ul>
           <ul className="space-y-2">
             <li>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-foreground/80 hover:text-gold-soft">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
                 Instagram
               </a>
             </li>
