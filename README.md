@@ -115,3 +115,5 @@ Generated type files (`cloudflare-env.d.ts`, `workers/stripe-webhook/worker-conf
 ## Environment variables and secrets
 
 To be filled in. Expected: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, R2 credentials for presigned uploads, and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
+
+MO I YOOOO
