@@ -17,13 +17,15 @@
     "db:seed:local": "wrangler d1 execute anucouture --local --file seed/dev.sql",
     "db:reset:local": "node scripts/db-reset.mjs",
     "webhook:dev": "wrangler dev -c workers/stripe-webhook/wrangler.jsonc --port 8788 --persist-to .wrangler/state",
+    "webhook:smoke": "node scripts/webhook-smoke.mjs",
     "stripe:listen": "node scripts/stripe-listen.mjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.20",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

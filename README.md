@@ -82,6 +82,7 @@ yarn dev                   # Next.js dev server; local D1/R2 bindings are availa
 yarn preview               # build with OpenNext and run in the real Workers runtime (workerd)
 yarn webhook:dev           # webhook Worker on :8788, sharing the same local D1
 yarn stripe:listen         # Stripe CLI forwards test events to the webhook Worker
+yarn webhook:smoke         # self-contained webhook test: throwaway DB, mock Stripe API, signed events
 yarn cf-typegen            # regenerate binding types after editing a wrangler.jsonc
 yarn db:reset:local        # wipe local state, re-migrate, re-seed
 ```
@@ -114,6 +115,6 @@ Generated type files (`cloudflare-env.d.ts`, `workers/stripe-webhook/worker-conf
 
 ## Environment variables and secrets
 
-To be filled in. Expected: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, R2 credentials for presigned uploads, and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
+To be filled in. Webhook Worker: `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` (live) and/or `STRIPE_SECRET_KEY_TEST` + `STRIPE_WEBHOOK_SECRET_TEST` (test mode). Set both pairs to accept test and live events on one endpoint: each event is verified against every configured secret, and orders record `livemode`. Storefront: `STRIPE_SECRET_KEY` (step 5), R2 credentials for presigned uploads (step 7), and the Cloudflare Access team domain and audience tag. Never commit secrets; use `wrangler secret` and `.dev.vars` (gitignored).
 
 MO I YOOOO

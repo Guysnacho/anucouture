@@ -47,4 +47,36 @@ export function pathInRoot(...parts) {
   return resolve(root, ...parts);
 }
 
+// Wrangler is started through Node directly (no shell), so arguments with spaces
+// or quotes (SQL, --var values) behave identically on every OS.
+const wranglerBin = resolve(root, "node_modules", "wrangler", "bin", "wrangler.js");
+
+/** Run wrangler and capture its output. */
+export function wranglerCapture(args) {
+  return new Promise((resolveRun) => {
+    const child = spawn(process.execPath, [wranglerBin, ...args], { cwd: root });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (d) => (stdout += d));
+    child.stderr.on("data", (d) => (stderr += d));
+    child.on("error", (error) => resolveRun({ code: 127, stdout, stderr: String(error) }));
+    child.on("close", (code) => resolveRun({ code: code ?? 1, stdout, stderr }));
+  });
+}
+
+/** Start a long-running wrangler (e.g. `dev`); stop it with stopTree(child). */
+export function startWrangler(args) {
+  return spawn(process.execPath, [wranglerBin, ...args], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+}
+
+/** Stop a child we started, and the processes it started (wrangler spawns workerd). */
+export function stopTree(child) {
+  if (!child?.pid) return;
+  if (isWindows) {
+    spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+  } else {
+    child.kill("SIGTERM");
+  }
+}
+
 export { existsSync };

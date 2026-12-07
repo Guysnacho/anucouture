@@ -4,6 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
 
   // Same database as the storefront. Keep database_id in sync with ../../wrangler.jsonc.
   // Migrations are owned and applied from the root config only.
@@ -14,6 +15,7 @@
       "database_id": "60f1c0c2-c0bb-483f-98e0-21189515aeeb"
     }
   ]
-  // Secrets (never in this file): STRIPE_WEBHOOK_SECRET via `wrangler secret put`
-  // or workers/stripe-webhook/.dev.vars locally.
+  // Secrets (never in this file), via `wrangler secret put` or
+  // workers/stripe-webhook/.dev.vars locally:
+  //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 }
