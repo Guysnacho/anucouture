@@ -78,6 +78,7 @@ yarn setup                 # creates the .dev.vars files from the examples, migr
                            # then edit .dev.vars and workers/stripe-webhook/.dev.vars (Stripe TEST keys only)
 yarn db:migrate:local      # apply migrations/ to the local D1 (state in .wrangler/state)
 yarn db:seed:local         # placeholder products (seed/dev.sql)
+yarn db:seed:images        # placeholder product photos into the LOCAL R2 bucket (included in setup and db:reset:local)
 yarn dev                   # Next.js dev server; local D1/R2 bindings are available
 yarn preview               # build with OpenNext and run in the real Workers runtime (workerd)
 yarn webhook:dev           # webhook Worker on :8788, sharing the same local D1
@@ -93,6 +94,14 @@ Notes:
 - Cache Components is **off** in `next.config.ts`: OpenNext Cloudflare does not fully support it yet, and the homepage returned a 500 in the Workers runtime with it on.
 - OpenNext warns it is not fully compatible with Windows. `yarn dev` is fine; if `yarn preview` or builds act up, use WSL.
 - Both Workers' `wrangler.jsonc` use a placeholder `database_id`. Local development does not need the real one.
+
+## Catalog and product pages
+
+- `/` home, `/shop` (filters: `?category=` and `?size=`, plain links so they work without JavaScript), `/collections` and `/collections/[slug]`, `/products/[slug]`.
+- Pages read D1 per request (`await connection()`), so they show current stock. Queries live in `src/lib/catalog.ts`.
+- A size filter means "this size is in stock". A product is "sold out" when all its active variants have no stock; individual sold-out sizes are shown struck through.
+- Product photos are plain `<img>` tags: the first photo loads eagerly, the rest are lazy. `PRODUCT_IMAGE_BASE_URL` is the public R2 domain in production and `/images` locally (`.dev.vars`), which `src/app/images/[...key]/route.ts` serves from the R2 binding.
+- `Add to bag` is disabled until step 5 (cart and checkout).
 
 ## Deploying (Cloudflare Workers Builds)
 

@@ -15,6 +15,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts && wrangler types -c workers/stripe-webhook/wrangler.jsonc workers/stripe-webhook/worker-configuration.d.ts",
     "db:migrate:local": "wrangler d1 migrations apply anucouture --local",
     "db:seed:local": "wrangler d1 execute anucouture --local --file seed/dev.sql",
+    "db:seed:images": "node scripts/seed-images.mjs",
     "db:reset:local": "node scripts/db-reset.mjs",
     "webhook:dev": "wrangler dev -c workers/stripe-webhook/wrangler.jsonc --port 8788 --persist-to .wrangler/state",
     "webhook:smoke": "node scripts/webhook-smoke.mjs",
