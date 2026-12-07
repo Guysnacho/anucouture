@@ -93,20 +93,24 @@ Notes:
 - OpenNext warns it is not fully compatible with Windows. `yarn dev` is fine; if `yarn preview` or builds act up, use WSL.
 - Both Workers' `wrangler.jsonc` use a placeholder `database_id`. Local development does not need the real one.
 
-## Deploying (GitHub Actions)
+## Deploying (Cloudflare Workers Builds)
 
-Cloudflare's Git integration (Workers Builds) is not used. Disconnect it in the dashboard so two systems don't deploy the same Worker.
+The Cloudflare dashboard builds and deploys the storefront Worker from this repo. There are no GitHub Actions workflows. Do not run another deploy system against the same Worker.
 
-- `.github/workflows/ci.yml`: on every PR and push to `main`, runs install, typecheck, lint and the OpenNext build. No secrets needed.
-- `.github/workflows/deploy.yml`: on push to `main` or manual run, deploys the storefront Worker and the webhook Worker. It uses the `production` GitHub environment.
-- `yarn check:deploy` runs in the deploy job and fails while a placeholder D1 `database_id` or a `localhost` URL is still in the wrangler configs.
+Build settings (Worker, Settings, Builds):
+- Build command: `yarn typecheck && yarn check:deploy && yarn opennextjs-cloudflare build`
+- Deploy command: `yarn opennextjs-cloudflare deploy`
+- Production branch: `main`. The Worker name must match `name` in `wrangler.jsonc` (`anucouture`).
+- `yarn check:deploy` fails the build while a placeholder D1 `database_id` or a `localhost` URL is still in the wrangler configs, so a broken config never reaches production.
 
-One-time setup (these change your real Cloudflare account, so do them deliberately):
-1. Create the D1 database and put its id in both `wrangler.jsonc` files. Set `SITE_URL` and `PRODUCT_IMAGE_BASE_URL` to the production URLs.
-2. Create a Cloudflare API token with Workers Scripts edit permission (plus D1 edit once migrations run from CI) and note the account id.
-3. In GitHub, create an environment named `production` (optionally add required reviewers) and add secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Apply migrations by hand after review: `yarn wrangler d1 migrations apply anucouture --remote`. CI does not run migrations.
-5. Set runtime secrets once with `yarn wrangler secret put <NAME>` (and `-c workers/stripe-webhook/wrangler.jsonc` for the webhook Worker).
+Repo format: this repo uses the default SHA-1 Git object format. A SHA-256 repo cannot be cloned by GitHub Actions or Cloudflare builds. Do not create a SHA-256 repo or set `init.defaultObjectFormat`.
+
+The webhook Worker deploys separately: `yarn wrangler deploy -c workers/stripe-webhook/wrangler.jsonc` (or give it its own Workers Builds project with root directory `workers/stripe-webhook`).
+
+Migrations are applied by hand after review: `yarn wrangler d1 migrations apply anucouture --remote`.
+Runtime secrets are set once with `yarn wrangler secret put <NAME>` (add `-c workers/stripe-webhook/wrangler.jsonc` for the webhook Worker). Never put them in the repo.
+
+Generated type files (`cloudflare-env.d.ts`, `workers/stripe-webhook/worker-configuration.d.ts`) are committed so a clean checkout type-checks. Regenerate them with `yarn cf-typegen` after editing a `wrangler.jsonc`.
 
 ## Environment variables and secrets
 

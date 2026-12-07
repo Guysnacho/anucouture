@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "anucouture",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "60f1c0c2-c0bb-483f-98e0-21189515aeeb"
     }
   ]
   // Secrets (never in this file): STRIPE_WEBHOOK_SECRET via `wrangler secret put`
