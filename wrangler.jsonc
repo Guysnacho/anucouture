@@ -20,14 +20,15 @@
   "images": {
     "binding": "IMAGES"
   },
-  // Local development uses a local D1/R2 emulation. The database_id below is a
-  // placeholder: replace it with the real id from `wrangler d1 create` when you
-  // are ready to create production resources (we will ask you first).
+  // Local development uses a local D1/R2 emulation. These are the production
+  // resources; previews have their own in the "previews" block below.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "anucouture",
       "database_id": "60f1c0c2-c0bb-483f-98e0-21189515aeeb",
+      // Lets `d1 migrations apply anucouture --remote --preview` reach the preview database.
+      "preview_database_id": "3cb360cc-7713-4f88-a63e-4463a66b6da7",
       "migrations_dir": "migrations"
     }
   ],
@@ -40,5 +41,26 @@
     "CF_ACCESS_AUD": "4de7e21e96fa9838dab53a9fb6c4062830f03ab6ed7bc0e82d0bc6b55ee1ebda",
     "PRODUCT_IMAGE_BASE_URL": "https://anucouture.com/images",
     "SITE_URL": "https://anucouture.com"
+  },
+  // Previews inherit no bindings from production. They get their own database and
+  // bucket, so test orders and edits never touch the live shop.
+  // Secret: STRIPE_SECRET_KEY (sandbox), set with `wrangler preview ... secret put`.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "anucouture-preview",
+        "database_id": "3cb360cc-7713-4f88-a63e-4463a66b6da7"
+      }
+    ],
+    "r2_buckets": [
+      { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products-preview" }
+    ],
+    "vars": {
+      "CF_ACCESS_AUD": "4de7e21e96fa9838dab53a9fb6c4062830f03ab6ed7bc0e82d0bc6b55ee1ebda",
+      "CF_ACCESS_TEAM_DOMAIN": "tunjiproductions.cloudflareaccess.com",
+      "PRODUCT_IMAGE_BASE_URL": "https://test.anucouture.com/images",
+      "SITE_URL": "https://test.anucouture.com"
+    }
   }
 }

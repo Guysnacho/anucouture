@@ -109,7 +109,8 @@ Notes:
 ## Bag, orders and returns
 
 - The bag is kept in the browser. Prices and stock are always re-read from D1.
-- **Payments are stubbed.** `src/lib/checkout.ts` is the one place to add Stripe Checkout, and lists what the session must include. The deployed site shows "Checkout opens soon".
+- **Checkout** is Stripe's hosted page (`src/lib/checkout.ts`). Without `STRIPE_SECRET_KEY` the bag shows "Checkout opens soon".
+- **Shipping** is set in `src/lib/shipping.ts`, not in the Stripe dashboard: USPS to the US, DHL to Nigeria and the UK. The customer picks the country in the bag. **The prices are placeholders**, and are charged as written once a live key is set.
 - In `yarn dev` only, the bag also offers **Place test order**, so tracking, returns and the admin can be tried end to end.
 - `/order-status` and `/returns/request` need the order number and the email together.
 - The policy pages are drafts and say so. Decide the return window and shipping terms, and have the wording reviewed, before taking orders.
@@ -139,6 +140,12 @@ Build settings (Worker, Settings, Builds):
 Repo format: this repo uses the default SHA-1 Git object format. A SHA-256 repo cannot be cloned by GitHub Actions or Cloudflare builds. Do not create a SHA-256 repo or set `init.defaultObjectFormat`.
 
 The webhook Worker deploys separately: `yarn wrangler deploy -c workers/stripe-webhook/wrangler.jsonc` (or give it its own Workers Builds project with root directory `workers/stripe-webhook`).
+
+**Previews** have their own D1 database (`anucouture-preview`) and R2 bucket (`anucouture-products-preview`), set in the `previews` block of `wrangler.jsonc`.
+- Non-production branch build: `yarn opennextjs-cloudflare build && npx wrangler preview --name test`
+- Migrations: `yarn wrangler d1 migrations apply anucouture --remote --preview`
+- Sandbox key: `yarn wrangler preview base-config secret put STRIPE_SECRET_KEY`
+- Test webhook Worker: `yarn wrangler deploy -c workers/stripe-webhook/wrangler.jsonc --env preview`, then `secret put` `STRIPE_SECRET_KEY_TEST` and `STRIPE_WEBHOOK_SECRET_TEST` with the same `-c` and `--env`.
 
 Migrations are applied by hand after review: `yarn wrangler d1 migrations apply anucouture --remote`.
 Runtime secrets are set once with `yarn wrangler secret put <NAME>` (add `-c workers/stripe-webhook/wrangler.jsonc` for the webhook Worker). Never put them in the repo.

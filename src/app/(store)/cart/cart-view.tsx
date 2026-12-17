@@ -9,9 +9,10 @@ import type { PricedCart } from "@/lib/cart";
 import { MAX_QUANTITY } from "@/lib/cart-limits";
 import { setQuantity, useCart } from "@/lib/cart-store";
 import { formatMoney } from "@/lib/money";
-import { getPricedCart, placeTestOrder } from "./actions";
+import { DESTINATIONS } from "@/lib/shipping";
+import { getPricedCart, placeTestOrder, startCheckout } from "./actions";
 
-export function CartView({ testOrders }: { testOrders: boolean }) {
+export function CartView({ checkout, testOrders }: { checkout: boolean; testOrders: boolean }) {
   const cart = useCart();
   const [priced, setPriced] = useState<{ key: string; cart: PricedCart } | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
@@ -93,9 +94,29 @@ export function CartView({ testOrders }: { testOrders: boolean }) {
       </div>
       <p className="mt-1 text-xs text-muted">Shipping and discount codes are applied at checkout.</p>
 
-      <button type="button" disabled className="mt-6 w-full cursor-not-allowed bg-gold px-6 py-4 text-sm tracking-widest text-background uppercase opacity-40">
-        Checkout opens soon
-      </button>
+      {checkout ? (
+        <ActionForm action={startCheckout} submit="Checkout" className="mt-6 space-y-4">
+          <input type="hidden" name="lines" value={key ?? "[]"} />
+          <label className="block text-sm">
+            <span className="mb-1 block text-muted">Ship to</span>
+            <select name="country" required defaultValue="" className="w-full border border-white/20 bg-background px-3 py-2">
+              <option value="" disabled>
+                Choose a country
+              </option>
+              {Object.entries(DESTINATIONS).map(([code, { name, shipping }]) => (
+                <option key={code} value={code}>
+                  {name}: {shipping.label.split(" ")[0]} {formatMoney(shipping.amountMinor, currency)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!ready && <p className="text-sm text-red-300">Fix the items above first.</p>}
+        </ActionForm>
+      ) : (
+        <button type="button" disabled className="mt-6 w-full cursor-not-allowed bg-gold px-6 py-4 text-sm tracking-widest text-background uppercase opacity-40">
+          Checkout opens soon
+        </button>
+      )}
 
       {testOrders && (
         <ActionForm action={placeTestOrder} submit="Place test order" variant="quiet" className="mt-10 space-y-4 border border-dashed border-gold/40 p-5">
