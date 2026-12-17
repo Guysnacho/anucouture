@@ -25,7 +25,9 @@
         {
           "binding": "DB",
           "database_name": "anucouture-preview",
-          "database_id": "3cb360cc-7713-4f88-a63e-4463a66b6da7"
+          "database_id": "3cb360cc-7713-4f88-a63e-4463a66b6da7",
+          // Only for applying migrations to the preview database (see README).
+          "migrations_dir": "../../migrations"
         }
       ]
     }

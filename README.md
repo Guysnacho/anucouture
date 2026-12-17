@@ -143,7 +143,7 @@ The webhook Worker deploys separately: `yarn wrangler deploy -c workers/stripe-w
 
 **Previews** have their own D1 database (`anucouture-preview`) and R2 bucket (`anucouture-products-preview`), set in the `previews` block of `wrangler.jsonc`.
 - Non-production branch build: `yarn opennextjs-cloudflare build && npx wrangler preview --name test`
-- Migrations: `yarn wrangler d1 migrations apply anucouture --remote --preview`
+- Migrations: `yarn wrangler d1 migrations apply anucouture-preview --remote -c workers/stripe-webhook/wrangler.jsonc --env preview`
 - Sandbox key: `yarn wrangler preview base-config secret put STRIPE_SECRET_KEY`
 - Test webhook Worker: `yarn wrangler deploy -c workers/stripe-webhook/wrangler.jsonc --env preview`, then `secret put` `STRIPE_SECRET_KEY_TEST` and `STRIPE_WEBHOOK_SECRET_TEST` with the same `-c` and `--env`.
 

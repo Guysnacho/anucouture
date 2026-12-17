@@ -27,8 +27,6 @@
       "binding": "DB",
       "database_name": "anucouture",
       "database_id": "60f1c0c2-c0bb-483f-98e0-21189515aeeb",
-      // Lets `d1 migrations apply anucouture --remote --preview` reach the preview database.
-      "preview_database_id": "3cb360cc-7713-4f88-a63e-4463a66b6da7",
       "migrations_dir": "migrations"
     }
   ],
