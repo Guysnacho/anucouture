@@ -1,7 +1,12 @@
-import type { Metadata } from "next";
 import { Policy } from "@/components/policy";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms" };
+export const metadata = pageMetadata({
+  title: "Terms",
+  description:
+    "The terms for ordering from Anu Couture: prices, payment, dispatch, shipping and returns.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

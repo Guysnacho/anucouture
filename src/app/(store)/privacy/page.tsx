@@ -1,7 +1,12 @@
-import type { Metadata } from "next";
 import { Policy } from "@/components/policy";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata = pageMetadata({
+  title: "Privacy",
+  description:
+    "What Anu Couture collects when you shop or write to us, why, and how to ask us to change or delete it.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

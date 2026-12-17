@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { ButtonLink } from "@/components/button-link";
 import { INSTAGRAM_URL } from "@/components/site-footer";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About",
+export const metadata = pageMetadata({
+  title: "About Anuoluwapo Olufemi, founder",
   description:
-    "Meet Anuoluwapo Olufemi, founder of Anu Couture: ready-to-wear modern Ankara for every queen.",
-};
+    "Meet Anuoluwapo Olufemi, the Lagos-born founder of Anu Couture, and the story behind its ready-to-wear modern Ankara.",
+  path: "/about",
+});
 
 interface Chapter {
   n: string;

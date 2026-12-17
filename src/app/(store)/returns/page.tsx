@@ -1,8 +1,13 @@
-import type { Metadata } from "next";
 import { ButtonLink } from "@/components/button-link";
 import { Policy } from "@/components/policy";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Returns" };
+export const metadata = pageMetadata({
+  title: "Returns and exchanges",
+  description:
+    "Anu Couture returns and exchanges: 14 days from delivery, how to send a piece back, and when you are refunded.",
+  path: "/returns",
+});
 
 export default function ReturnsPage() {
   return (

@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
+import { DESCRIPTION, ORIGIN, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -14,9 +15,13 @@ const sans = Jost({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Anu Couture", template: "%s | Anu Couture" },
-  description: "Ready-to-wear modern Ankara for every queen. Quality, Culture, Confidence.",
+  metadataBase: new URL(ORIGIN),
+  applicationName: SITE_NAME,
+  title: { default: `${SITE_NAME} | Modern Ankara, ready to wear`, template: `%s | ${SITE_NAME}` },
+  description: DESCRIPTION,
 };
+
+export const viewport: Viewport = { themeColor: "#0c0b0a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

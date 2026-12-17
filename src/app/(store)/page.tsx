@@ -4,6 +4,10 @@ import { connection } from "next/server";
 import { ButtonLink } from "@/components/button-link";
 import { ProductGrid } from "@/components/product-grid";
 import { listProducts } from "@/lib/catalog";
+import { JsonLd } from "@/components/json-ld";
+import { CONTACT_EMAIL } from "@/components/policy";
+import { INSTAGRAM_URL } from "@/components/site-footer";
+import { absolute, DESCRIPTION, ORIGIN, pageMetadata, SITE_NAME } from "@/lib/seo";
 
 const values = [
   { n: "01", name: "Quality", text: "Cut, sewn and finished with care, so every piece holds its shape and its colour." },
@@ -11,12 +15,42 @@ const values = [
   { n: "03", name: "Confidence", text: "Made to be worn proudly. You walk in, and the room knows who arrived." },
 ];
 
+export const metadata = pageMetadata({ description: DESCRIPTION, path: "/" });
+
+const organization = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "OnlineStore",
+      "@id": `${ORIGIN}/#organization`,
+      name: SITE_NAME,
+      url: ORIGIN,
+      logo: absolute("/brand/icon-512.png"),
+      description: DESCRIPTION,
+      email: CONTACT_EMAIL,
+      sameAs: [INSTAGRAM_URL],
+      founder: { "@type": "Person", name: "Anuoluwapo Olufemi" },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: ["US", "NG", "GB"],
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 14,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+        merchantReturnLink: absolute("/returns"),
+      },
+    },
+    { "@type": "WebSite", name: SITE_NAME, url: ORIGIN, publisher: { "@id": `${ORIGIN}/#organization` } },
+  ],
+};
+
 export default async function Home() {
   await connection(); // read the catalog per request
   const featured = await listProducts({ limit: 3 });
 
   return (
     <main>
+      <JsonLd data={organization} />
       {/* Hero: pattern and gold glow behind the type, the founder's studio portrait fading in from the right. */}
       <section className="relative isolate overflow-hidden border-b border-white/10">
         <div aria-hidden="true" className="ankara absolute inset-0 -z-20" />

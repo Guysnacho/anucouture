@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { label, listFacets } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Collections",
-  description: "Explore Anu Couture collections of modern Ankara.",
-};
+  description: "Explore Anu Couture collections: modern Ankara pieces designed to be worn together, or on their own.",
+  path: "/collections",
+});
 
 export default async function CollectionsPage() {
   await connection();

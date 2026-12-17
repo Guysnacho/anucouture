@@ -17,24 +17,13 @@ admin  -> Resend -> recipient, recorded in D1 as it is sent
 
 Resend Inboxes (their hosted mailboxes) is not used: its storage and threading would duplicate D1, and replies made in Resend's dashboard would be missing from our record.
 
-## Setup (production)
+## Configuration
 
-Do these in order. Nothing changes for senders until the MX record in step 5.
+Production is set up: the domain is verified in Resend with receiving on, DNS has MX, SPF, DKIM and DMARC records, and both Workers have `RESEND_API_KEY`.
 
-1. **Database.** `yarn wrangler d1 migrations apply anucouture --remote`
-2. **Domain.** In Resend, add and verify `anucouture.com` for sending (its SPF and DKIM records go in Cloudflare DNS).
-3. **Keys.** Create a full-access API key, then set it on both Workers:
-   ```bash
-   yarn wrangler secret put RESEND_API_KEY
-   yarn wrangler secret put RESEND_API_KEY -c workers/stripe-webhook/wrangler.jsonc --env=""
-   ```
-4. **Webhook.** Deploy the webhook Worker (`yarn wrangler deploy -c workers/stripe-webhook/wrangler.jsonc --env=""`). In Resend, add a webhook to `https://anucouture-stripe-webhook.guysnacho2.workers.dev/resend` with `email.received`, `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.failed` and `email.suppressed`. Set its signing secret:
-   ```bash
-   yarn wrangler secret put RESEND_WEBHOOK_SECRET -c workers/stripe-webhook/wrangler.jsonc --env=""
-   ```
-5. **Receiving.** In Resend, turn on receiving for the domain and add the MX record it shows. Turn off Cloudflare Email Routing for the domain if it is on: only one service can hold the MX records.
-6. **DMARC.** Add a TXT record `_dmarc` with `v=DMARC1; p=none; rua=mailto:dmarc@anucouture.com`.
-7. **Test.** Email `hello@anucouture.com` from outside, reply from the inbox, and check the reply threads in your mail client.
+- The webhook is `https://anucouture-stripe-webhook.guysnacho2.workers.dev/resend`, subscribed to `email.received`, `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.failed` and `email.suppressed`. Its signing secret is `RESEND_WEBHOOK_SECRET` on the webhook Worker.
+- Workers Builds does not deploy the webhook Worker. After changing it or `src/lib/mail/ingest.ts`, run `yarn wrangler deploy -c workers/stripe-webhook/wrangler.jsonc --env=""`.
+- Only one service can hold the domain's MX records, so leave Cloudflare Email Routing off.
 
 ## Previews
 

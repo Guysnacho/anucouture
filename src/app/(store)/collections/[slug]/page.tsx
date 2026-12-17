@@ -4,12 +4,20 @@ import { connection } from "next/server";
 import { ProductGrid } from "@/components/product-grid";
 import { ShopFilters } from "@/components/shop-filters";
 import { label, listFacets, listProducts } from "@/lib/catalog";
+import { breadcrumbs, JsonLd } from "@/components/json-ld";
+import { absolute, ORIGIN, pageMetadata } from "@/lib/seo";
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) || undefined;
 
 export async function generateMetadata({ params }: PageProps<"/collections/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  return { title: `${label(decodeURIComponent(slug))} collection` };
+  await connection();
+  const collection = decodeURIComponent((await params).slug);
+  if (!(await listFacets()).collections.includes(collection)) return { title: "Not found" };
+  return pageMetadata({
+    title: `${label(collection)} collection`,
+    description: `The ${label(collection)} collection by Anu Couture: ready-to-wear modern Ankara, shipped to the US, Nigeria and the UK.`,
+    path: `/collections/${encodeURIComponent(collection)}`,
+  });
 }
 
 export default async function CollectionPage({ params, searchParams }: PageProps<"/collections/[slug]">) {
@@ -24,6 +32,13 @@ export default async function CollectionPage({ params, searchParams }: PageProps
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-14">
+      <JsonLd
+        data={breadcrumbs([
+          ["Home", ORIGIN],
+          ["Collections", absolute("/collections")],
+          [label(collection), absolute(`/collections/${encodeURIComponent(collection)}`)],
+        ])}
+      />
       <p className="text-xs tracking-[0.3em] text-gold uppercase">Collection</p>
       <h1 className="mt-2 font-serif text-5xl font-light text-gold-soft">{label(collection)}</h1>
 

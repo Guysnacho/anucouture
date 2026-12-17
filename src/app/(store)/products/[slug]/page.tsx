@@ -5,23 +5,20 @@ import { connection } from "next/server";
 import { ProductImage } from "@/components/product-image";
 import { VariantPicker } from "@/components/variant-picker";
 import { getProduct, label } from "@/lib/catalog";
-import { siteUrl } from "@/lib/db";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, moneyInput } from "@/lib/money";
+import { breadcrumbs, JsonLd } from "@/components/json-ld";
+import { absolute, ORIGIN, pageMetadata, SITE_NAME, summarize } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   await connection();
   const product = await getProduct((await params).slug);
   if (!product) return { title: "Not found" };
-  const image = product.images[0]?.url;
-  return {
+  return pageMetadata({
     title: product.name,
-    description: product.description.slice(0, 160) || `${product.name} by Anu Couture.`,
-    openGraph: {
-      title: product.name,
-      type: "website",
-      images: image ? [image.startsWith("/") ? `${siteUrl()}${image}` : image] : undefined,
-    },
-  };
+    description: summarize(product.description) || `${product.name} by Anu Couture: ready-to-wear modern Ankara.`,
+    path: `/products/${product.slug}`,
+    image: product.images[0]?.url,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
@@ -33,8 +30,39 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const from = prices.length ? Math.min(...prices) : product.priceMinor;
   const varies = prices.some((p) => p !== from);
 
+  const url = absolute(`/products/${product.slug}`);
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || `${product.name} by Anu Couture.`,
+    url,
+    image: product.images.length ? product.images.map((image) => absolute(image.url)) : undefined,
+    category: label(product.category),
+    brand: { "@type": "Brand", name: SITE_NAME },
+    // One offer per size and colour, so price and stock are right for each.
+    offers: product.variants.map((v) => ({
+      "@type": "Offer",
+      name: [product.name, v.size, v.color].filter(Boolean).join(", "),
+      url,
+      price: moneyInput(v.priceMinor, product.currency),
+      priceCurrency: product.currency,
+      availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+    })),
+  };
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10">
+      <JsonLd data={structured} />
+      <JsonLd
+        data={breadcrumbs([
+          ["Home", ORIGIN],
+          ["Shop", absolute("/shop")],
+          [label(product.category), absolute(`/shop?category=${encodeURIComponent(product.category)}`)],
+          [product.name, url],
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="mb-8 text-xs tracking-widest text-muted uppercase">
         <Link href="/shop" className="hover:text-gold-soft">Shop</Link>
         <span className="mx-2">/</span>

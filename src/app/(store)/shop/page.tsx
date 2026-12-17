@@ -2,14 +2,28 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ProductGrid } from "@/components/product-grid";
 import { ShopFilters } from "@/components/shop-filters";
-import { listFacets, listProducts } from "@/lib/catalog";
-
-export const metadata: Metadata = {
-  title: "Shop",
-  description: "Shop Anu Couture: ready-to-wear modern Ankara, bubas, bonnets and adire.",
-};
+import { label, listFacets, listProducts } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
 
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) || undefined;
+
+export async function generateMetadata({ searchParams }: PageProps<"/shop">): Promise<Metadata> {
+  await connection();
+  const category = one((await searchParams).category);
+  // A real category is its own page in search results. Size filters point back to it.
+  if (category && (await listFacets()).categories.includes(category)) {
+    return pageMetadata({
+      title: `${label(category)} in modern Ankara`,
+      description: `Shop ${label(category).toLowerCase()} from Anu Couture: ready-to-wear modern Ankara, shipped to the US, Nigeria and the UK.`,
+      path: `/shop?category=${encodeURIComponent(category)}`,
+    });
+  }
+  return pageMetadata({
+    title: "Shop modern Ankara",
+    description: "Shop Anu Couture: ready-to-wear modern Ankara, bubas, bonnets and adire, shipped to the US, Nigeria and the UK.",
+    path: "/shop",
+  });
+}
 
 export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   await connection();

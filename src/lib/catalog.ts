@@ -74,6 +74,18 @@ const bySize = (a: string, b: string) => {
   return ia === -1 && ib === -1 ? a.localeCompare(b, "en", { numeric: true }) : (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
 };
 
+/** Every published product, with what the sitemap needs. */
+export async function listSitemapProducts(): Promise<{ slug: string; updatedAt: string; imageKey: string | null }[]> {
+  const { results } = await getDb()
+    .prepare(
+      `SELECT p.slug, p.updated_at,
+         (SELECT r2_key FROM product_images i WHERE i.product_id = p.id ORDER BY i.position, i.id LIMIT 1) AS image_key
+       FROM products p WHERE p.published = 1 ORDER BY p.created_at DESC`,
+    )
+    .all<{ slug: string; updated_at: string; image_key: string | null }>();
+  return results.map((r) => ({ slug: r.slug, updatedAt: r.updated_at, imageKey: r.image_key }));
+}
+
 /** What the filter bars can offer: categories, collections and sizes of published products. */
 export async function listFacets(): Promise<{ categories: string[]; collections: string[]; sizes: string[] }> {
   const db = getDb();

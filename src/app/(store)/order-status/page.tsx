@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/page-shell";
 import { Lookup } from "./lookup";
 
-export const metadata: Metadata = { title: "Order status" };
+export const metadata: Metadata = { title: "Order status", robots: { index: false } };
 
 export default function OrderStatusPage() {
   return (
