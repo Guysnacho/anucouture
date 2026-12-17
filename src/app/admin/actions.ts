@@ -132,6 +132,24 @@ export async function setPublished(id: string, published: boolean): Promise<Form
   return done(published ? "Now visible in the shop." : "Hidden from the shop.");
 }
 
+/**
+ * Removes a product with its sizes and photos (the database cascades). Past orders
+ * keep their own copy of the name, size and price, so they are unaffected.
+ */
+export async function deleteProduct(id: string): Promise<FormState> {
+  await requireAdmin();
+  const db = getDb();
+  // One transaction, so no photo can be added between reading the keys and deleting.
+  const [photos] = await db.batch<{ r2_key: string }>([
+    db.prepare("SELECT r2_key FROM product_images WHERE product_id = ?1").bind(id),
+    db.prepare("DELETE FROM products WHERE id = ?1").bind(id),
+  ]);
+  const keys = photos.results.map((p) => p.r2_key);
+  if (keys.length) await getCloudflareContext().env.PRODUCT_IMAGES.delete(keys);
+  revalidatePath("/", "layout");
+  redirect("/admin/products");
+}
+
 /** Adds a size/colour (variantId null) or edits one. */
 export async function saveVariant(productId: string, variantId: string | null, _: FormState, data: FormData): Promise<FormState> {
   await requireAdmin();

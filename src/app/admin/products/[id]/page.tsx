@@ -9,7 +9,7 @@ import { ProductImage } from "@/components/product-image";
 import { requireAdmin } from "@/lib/access";
 import { getAdminProduct, type AdminVariant } from "@/lib/admin-catalog";
 import { moneyInput } from "@/lib/money";
-import { deletePhoto, makeMainPhoto, saveVariant, setPublished, updateProduct } from "../../actions";
+import { deletePhoto, deleteProduct, makeMainPhoto, saveVariant, setPublished, updateProduct } from "../../actions";
 
 export const metadata: Metadata = { title: "Edit product" };
 
@@ -75,6 +75,19 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         <ActionForm action={updateProduct.bind(null, product.id)} submit="Save details" className="space-y-4">
           <ProductFields product={product} />
         </ActionForm>
+      </section>
+
+      <section className="max-w-2xl border-t border-white/10 pt-8">
+        <h2 className="mb-2 font-serif text-2xl text-gold-soft">Delete product</h2>
+        <p className="mb-4 text-sm text-muted">
+          Removes it with its sizes and photos, and cannot be undone. Past orders are kept. To take it off sale for now, hide it instead.
+        </p>
+        <ActionForm
+          action={deleteProduct.bind(null, product.id)}
+          submit="Delete product"
+          variant="danger"
+          confirm={`Delete "${product.name}" permanently?`}
+        />
       </section>
     </div>
   );

@@ -60,7 +60,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             {varies ? "From " : ""}
             {formatMoney(from, product.currency)}
           </p>
-          <p className="mt-1 text-xs text-muted">Shipping calculated at checkout. We ship worldwide.</p>
+          <p className="mt-1 text-xs text-muted">Shipping calculated at checkout. We ship to the US, Nigeria and the UK.</p>
 
           {product.description && (
             <p className="mt-6 leading-relaxed whitespace-pre-line text-foreground/80">{product.description}</p>

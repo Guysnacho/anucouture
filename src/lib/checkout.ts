@@ -1,18 +1,74 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import Stripe from "stripe";
 import type { PricedCart } from "./cart";
-import { getDb } from "./db";
+import { getDb, siteUrl } from "./db";
 import { newOrderNumber } from "./orders";
+import { DESTINATIONS, SHIPPING_PRICES_CONFIRMED, type CountryCode } from "./shipping";
 
 /**
- * PAYMENTS ARE STUBBED until the Stripe account is ready. This is the one seam to
- * replace. The real version creates a Stripe Checkout Session from `cart` and returns
- * its URL, and must:
- *   - set price_data.product_data.metadata.variant_id on every line item (the webhook
- *     Worker uses it to take stock),
- *   - turn on promotion codes, collect the shipping address and set the shipping rates,
- *   - use success_url `${SITE_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`.
- * Orders are then written by the webhook Worker, not here.
+ * The secret key, if checkout may open. Without a key the shop says it is not open
+ * yet. While shipping prices are placeholders, only a test key is accepted, so
+ * nobody can be charged a made-up price.
  */
-export const paymentsLive = false;
+function stripeKey(): string | null {
+  const key = getCloudflareContext().env.STRIPE_SECRET_KEY;
+  if (!key) return null;
+  return SHIPPING_PRICES_CONFIRMED || /^(sk|rk)_test_/.test(key) ? key : null;
+}
+
+export const checkoutOpen = () => stripeKey() !== null;
+
+/**
+ * Creates a Stripe Checkout Session and returns its URL. Orders are written later by
+ * the webhook Worker, which takes stock using each line's metadata.variant_id.
+ *
+ * Stripe's hosted page cannot change shipping options to suit the address typed in,
+ * so the country is chosen first and the session allows only that one.
+ */
+export async function createCheckoutUrl(cart: PricedCart, country: CountryCode): Promise<string> {
+  const key = stripeKey();
+  if (!key) throw new Error("Checkout is not configured");
+  const stripe = new Stripe(key, { apiVersion: "2026-11-18.endive", httpClient: Stripe.createFetchHttpClient() });
+  const { shipping } = DESTINATIONS[country];
+  const currency = cart.currency.toLowerCase();
+
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    line_items: cart.lines.map((line) => {
+      const variant = [line.size, line.color].filter(Boolean).join(", ");
+      return {
+        quantity: line.quantity,
+        price_data: {
+          currency,
+          unit_amount: line.unitMinor,
+          product_data: {
+            name: variant ? `${line.name} (${variant})` : line.name,
+            metadata: { variant_id: line.variantId },
+            // Stripe fetches the photo itself, so only a public URL is any use.
+            ...(line.image?.startsWith("https://") ? { images: [line.image] } : {}),
+          },
+        },
+      };
+    }),
+    allow_promotion_codes: true,
+    shipping_address_collection: { allowed_countries: [country] },
+    shipping_options: [
+      {
+        shipping_rate_data: {
+          type: "fixed_amount",
+          display_name: shipping.label,
+          fixed_amount: { amount: shipping.amountMinor, currency },
+        },
+      },
+    ],
+    phone_number_collection: { enabled: true }, // couriers need one
+    adaptive_pricing: { enabled: false }, // charge in the shop's currency only
+    success_url: `${siteUrl()}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${siteUrl()}/cart`,
+  });
+  if (!session.url) throw new Error(`Session ${session.id} has no URL`);
+  return session.url;
+}
 
 /** `next dev` only: lets you try the order, tracking, returns and admin flows without paying. */
 export const testOrdersEnabled = process.env.NODE_ENV === "development";
