@@ -5,7 +5,6 @@
  * SHIPPING_PRICES_CONFIRMED to true. Until then checkout works with a Stripe test
  * key only.
  */
-export const SHIPPING_PRICES_CONFIRMED = false;
 
 export const DESTINATIONS = {
   US: { name: "United States", shipping: { label: "USPS", amountMinor: 1000 } },

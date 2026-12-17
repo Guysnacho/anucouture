@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import type { PricedCart } from "./cart";
 import { getDb, siteUrl } from "./db";
 import { newOrderNumber } from "./orders";
-import { DESTINATIONS, SHIPPING_PRICES_CONFIRMED, type CountryCode } from "./shipping";
+import { DESTINATIONS, type CountryCode } from "./shipping";
 
 /**
  * The secret key, if checkout may open. Without a key the shop says it is not open
@@ -13,7 +13,7 @@ import { DESTINATIONS, SHIPPING_PRICES_CONFIRMED, type CountryCode } from "./shi
 function stripeKey(): string | null {
   const key = getCloudflareContext().env.STRIPE_SECRET_KEY;
   if (!key) return null;
-  return SHIPPING_PRICES_CONFIRMED || /^(sk|rk)_test_/.test(key) ? key : null;
+  return /^(sk|rk)_test_/.test(key) ? key : null;
 }
 
 export const checkoutOpen = () => stripeKey() !== null;
