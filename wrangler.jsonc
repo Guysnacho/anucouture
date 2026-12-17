@@ -3,11 +3,23 @@
   "name": "anucouture",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "anucouture" }],
-  "images": { "binding": "IMAGES" },
-
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "anucouture"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
   // Local development uses a local D1/R2 emulation. The database_id below is a
   // placeholder: replace it with the real id from `wrangler d1 create` when you
   // are ready to create production resources (we will ask you first).
@@ -24,9 +36,9 @@
     { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products" }
   ],
   "vars": {
-    "SITE_URL": "https://anucouture.guysnacho2.workers.dev",
-    "CF_ACCESS_TEAM_DOMAIN": "",
-    "CF_ACCESS_AUD": "",
-    "PRODUCT_IMAGE_BASE_URL": "https://anucouture.guysnacho2.workers.dev/images"
+    "CF_ACCESS_TEAM_DOMAIN": "tunjiproductions.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "4de7e21e96fa9838dab53a9fb6c4062830f03ab6ed7bc0e82d0bc6b55ee1ebda",
+    "PRODUCT_IMAGE_BASE_URL": "https://anucouture.com/images",
+    "SITE_URL": "https://anucouture.com"
   }
 }
