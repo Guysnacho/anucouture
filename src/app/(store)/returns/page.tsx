@@ -9,10 +9,13 @@ export default function ReturnsPage() {
     <Policy
       title="Returns"
       sections={[
-        ["Asking for a return", "Send a request with your order number and the email you used at checkout. We review every request and reply with next steps. Please wait for our reply before posting anything back."],
-        ["Condition", "Items should be unworn, unwashed and as you received them. Some items, such as bonnets, may not be returnable for hygiene reasons unless faulty."],
-        ["Refunds", "Approved refunds go back to the card or method you paid with."],
-        ["Faulty or wrong items", "If something arrives damaged or is not what you ordered, tell us and we will put it right."],
+        ["Return window", "You have 14 days from the day your order is delivered to ask for a return. Send the request with your order number and the email you used at checkout. We will reply with next steps, so please wait for our reply before posting anything. Once we approve it, send the item within 14 days."],
+        ["Condition", "Items must be unworn, unwashed and as you received them. For hygiene reasons, bonnets that have been opened or tried on cannot be returned unless faulty."],
+        ["Return postage", "You pay to send an item back, and we recommend a tracked service. Any customs charges on the parcel are not refunded by us."],
+        ["Faulty or wrong items", "If something arrives damaged, faulty or different from what you ordered, tell us. We will cover the return postage and replace it or refund you."],
+        ["Refunds", "We refund within 14 days of receiving the item back, to the card or method you paid with. The shipping you originally paid is refunded if the item was faulty or wrong, or where the law requires it, for example when a customer in the United Kingdom cancels a whole order."],
+        ["Exchanges", "You can ask for an exchange instead. It depends on what is in stock."],
+        ["Your legal rights", "Nothing here limits the rights you have under the consumer law where you live."],
       ]}
     >
       <ButtonLink href="/returns/request" className="mt-8">Request a return</ButtonLink>

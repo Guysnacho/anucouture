@@ -45,6 +45,7 @@ next-env.d.ts
 .wrangler/
 .dev.vars
 .dev.vars.*
+.prod.vars
 !.dev.vars.example
 
 # original photos (large, with camera metadata): never deployed

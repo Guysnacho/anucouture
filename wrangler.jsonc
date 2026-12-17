@@ -32,7 +32,9 @@
   ],
   "r2_buckets": [
     // Public product photos (served from a custom subdomain later).
-    { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products" }
+    { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products" },
+    // Mail attachments and originals. PRIVATE: never give this bucket a public domain.
+    { "binding": "MAIL", "bucket_name": "anucouture-mail" }
   ],
   "vars": {
     "CF_ACCESS_TEAM_DOMAIN": "tunjiproductions.cloudflareaccess.com",
@@ -52,7 +54,8 @@
       }
     ],
     "r2_buckets": [
-      { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products-preview" }
+      { "binding": "PRODUCT_IMAGES", "bucket_name": "anucouture-products-preview" },
+      { "binding": "MAIL", "bucket_name": "anucouture-mail-preview" }
     ],
     "vars": {
       "CF_ACCESS_AUD": "4de7e21e96fa9838dab53a9fb6c4062830f03ab6ed7bc0e82d0bc6b55ee1ebda",

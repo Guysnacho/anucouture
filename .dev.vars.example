@@ -1,6 +1,8 @@
 # Copy to .dev.vars (gitignored) and fill in. Use Stripe TEST keys only.
 NEXTJS_ENV=development
 STRIPE_SECRET_KEY=sk_test_...
+# Admin inbox. A full-access key: it sends and reads received mail.
+RESEND_API_KEY=re_...
 # Serve product photos from the local R2 bucket (src/app/images route), not the production URL
 PRODUCT_IMAGE_BASE_URL=/images
 SITE_URL=http://localhost:3000

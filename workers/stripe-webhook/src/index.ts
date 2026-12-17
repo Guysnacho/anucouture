@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { handleResendWebhook, type MailEnv } from "../../../src/lib/mail/ingest";
 import type { WebhookEnv } from "./env";
 import { alreadyProcessed, recordPaidSession, recordRefund } from "./orders";
 import { PermanentError, SkipError, configuredModes, verifyEvent } from "./stripe";
@@ -72,6 +73,11 @@ export default {
     if (url.pathname === "/stripe") {
       if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
       return handleStripe(request, env as WebhookEnv);
+    }
+    // Incoming shop mail and delivery updates from Resend.
+    if (url.pathname === "/resend") {
+      if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+      return handleResendWebhook(request, env as unknown as MailEnv);
     }
     return new Response("not found", { status: 404 });
   },
