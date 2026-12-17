@@ -113,7 +113,7 @@ Notes:
 - **Shipping** is set in `src/lib/shipping.ts`, not in the Stripe dashboard: USPS to the US, DHL to Nigeria and the UK. The customer picks the country in the bag. **The prices are placeholders**, and are charged as written once a live key is set.
 - In `yarn dev` only, the bag also offers **Place test order**, so tracking, returns and the admin can be tried end to end.
 - `/order-status` and `/returns/request` need the order number and the email together.
-- The policy pages are drafts and say so. Decide the return window and shipping terms, and have the wording reviewed, before taking orders.
+- Policy pages: 14-day return window, customer pays return postage, dispatch in 3 to 5 business days, contact `hello@anucouture.com`. The wording has not had a legal review.
 
 ## Admin
 
