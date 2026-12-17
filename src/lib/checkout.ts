@@ -5,16 +5,8 @@ import { getDb, siteUrl } from "./db";
 import { newOrderNumber } from "./orders";
 import { DESTINATIONS, type CountryCode } from "./shipping";
 
-/**
- * The secret key, if checkout may open. Without a key the shop says it is not open
- * yet. While shipping prices are placeholders, only a test key is accepted, so
- * nobody can be charged a made-up price.
- */
-function stripeKey(): string | null {
-  const key = getCloudflareContext().env.STRIPE_SECRET_KEY;
-  if (!key) return null;
-  return /^(sk|rk)_test_/.test(key) ? key : null;
-}
+/** Checkout opens once a Stripe secret key is set, test or live. */
+const stripeKey = () => getCloudflareContext().env.STRIPE_SECRET_KEY || null;
 
 export const checkoutOpen = () => stripeKey() !== null;
 

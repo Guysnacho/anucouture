@@ -110,7 +110,7 @@ Notes:
 
 - The bag is kept in the browser. Prices and stock are always re-read from D1.
 - **Checkout** is Stripe's hosted page (`src/lib/checkout.ts`). Without `STRIPE_SECRET_KEY` the bag shows "Checkout opens soon".
-- **Shipping** is set in `src/lib/shipping.ts`, not in the Stripe dashboard: USPS to the US, DHL to Nigeria and the UK. The customer picks the country in the bag. **The prices are placeholders**, and until `SHIPPING_PRICES_CONFIRMED` is true only a test key opens checkout.
+- **Shipping** is set in `src/lib/shipping.ts`, not in the Stripe dashboard: USPS to the US, DHL to Nigeria and the UK. The customer picks the country in the bag. **The prices are placeholders**, and are charged as written once a live key is set.
 - In `yarn dev` only, the bag also offers **Place test order**, so tracking, returns and the admin can be tried end to end.
 - `/order-status` and `/returns/request` need the order number and the email together.
 - The policy pages are drafts and say so. Decide the return window and shipping terms, and have the wording reviewed, before taking orders.
