@@ -15,7 +15,7 @@ A basic online storefront for the Anu Couture fashion line. Custom-built, with S
 | Customer login (later) | Better Auth with D1, email OTP or magic link, sending via an email provider such as Resend |
 | Domain and DNS | Cloudflare |
 
-Not in scope for us: uptime monitoring, tax handling, and payments beyond Stripe Checkout. Email is a fast follow, below.
+Not in scope for us: uptime monitoring, tax handling, and payments beyond Stripe Checkout.
 
 ## Launch scope (must-have)
 
@@ -34,9 +34,9 @@ Effort: S is up to 2 days, M is 3 to 5 days, L is 1 to 2 weeks (one developer).
 11. Return and refund request form, reviewed in admin (S)
 12. Privacy, terms and returns policy pages. No card data stored. Keep only the customer data needed, with a way to request deletion. Have the wording reviewed (S)
 
-## Fast follow
+## Email
 
-- **In-house email in the admin** (mail in and out, replies, DMARC reports), through Resend: [docs/tasks/admin-email.md](docs/tasks/admin-email.md)
+Mail in and out, replies and DMARC reports live in `/admin/inbox`, through Resend, with D1 as the record. Setup and design: [docs/email.md](docs/email.md)
 
 ## Later
 
@@ -88,6 +88,7 @@ yarn preview               # build with OpenNext and run in the real Workers run
 yarn webhook:dev           # webhook Worker on :8788, sharing the same local D1
 yarn stripe:listen         # Stripe CLI forwards test events to the webhook Worker
 yarn webhook:smoke         # self-contained webhook test: throwaway DB, mock Stripe API, signed events
+yarn mail:smoke            # self-contained incoming-mail test: throwaway D1 and R2, mock Resend API
 yarn cf-typegen            # regenerate binding types after editing a wrangler.jsonc
 yarn db:reset:local        # wipe local state, re-migrate, re-seed
 ```

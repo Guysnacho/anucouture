@@ -20,13 +20,15 @@
     "db:reset:local": "node scripts/db-reset.mjs",
     "webhook:dev": "wrangler dev -c workers/stripe-webhook/wrangler.jsonc --port 8788 --persist-to .wrangler/state",
     "webhook:smoke": "node scripts/webhook-smoke.mjs",
-    "stripe:listen": "node scripts/stripe-listen.mjs"
+    "stripe:listen": "node scripts/stripe-listen.mjs",
+    "mail:smoke": "node scripts/mail-smoke.mjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.20",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "resend": "^6.43.1",
     "stripe": "^23.2.0"
   },
   "devDependencies": {

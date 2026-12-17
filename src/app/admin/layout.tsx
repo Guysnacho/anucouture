@@ -12,6 +12,7 @@ const nav = [
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/returns", label: "Returns" },
+  { href: "/admin/inbox", label: "Inbox" },
 ];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
