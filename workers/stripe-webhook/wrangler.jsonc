@@ -14,7 +14,22 @@
       "database_name": "anucouture",
       "database_id": "60f1c0c2-c0bb-483f-98e0-21189515aeeb"
     }
-  ]
+  ],
+  // Test copy for sandbox payments, writing to the preview database. Deploy with
+  // `--env preview`; its secrets are set with `--env preview` too.
+  "env": {
+    "preview": {
+      "name": "anucouture-stripe-webhook-preview",
+      "observability": { "enabled": true },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "anucouture-preview",
+          "database_id": "3cb360cc-7713-4f88-a63e-4463a66b6da7"
+        }
+      ]
+    }
+  }
   // Secrets (never in this file), via `wrangler secret put` or
   // workers/stripe-webhook/.dev.vars locally:
   //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
